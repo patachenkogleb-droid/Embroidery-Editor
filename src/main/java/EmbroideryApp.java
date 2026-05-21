@@ -18,7 +18,8 @@ public class EmbroideryApp extends Application {
         DrawingManager drawingManager = new DrawingManager(model, gc);
         FileManager fileManager = new FileManager(model, gc, drawingManager, uiManager.getStitchCanvas());
         AnimationManager animationManager = new AnimationManager(drawingManager);
-        MouseController mouseController = new MouseController(drawingManager, model, gc, uiManager.getColorPicker());
+        GraphicsContext overlayGc = uiManager.getOverlayCanvas().getGraphicsContext2D();
+        MouseController mouseController = new MouseController(drawingManager, model, gc, overlayGc, uiManager.getColorPicker());
 
         uiManager.getStartButton().setOnAction(e -> {
             animationManager.stopAnimation();
@@ -27,28 +28,33 @@ public class EmbroideryApp extends Application {
             model.clear();
             gc.clearRect(0, 0, uiManager.getStitchCanvas().getWidth(), uiManager.getStitchCanvas().getHeight());
         });
+
         uiManager.getLoadButton().setOnAction(e -> fileManager.loadEmbroiderySchemeFromFile(primaryStage));
         uiManager.getMusicButton().setOnAction(e -> {});
         uiManager.getExitButton().setOnAction(e -> javafx.application.Platform.exit());
 
         uiManager.getSaveButton().setOnAction(e -> fileManager.saveEmbroideryScheme(primaryStage));
-
         uiManager.getClearBtn().setOnAction(e -> {
             model.clear();
             gc.clearRect(0, 0, uiManager.getStitchCanvas().getWidth(), uiManager.getStitchCanvas().getHeight());
         });
-
         uiManager.getDuplicateBtn().setOnAction(e -> {
-
+            mouseController.setMode(MouseController.EditMode.DUPLICATE_START);
         });
-
         uiManager.getLeftToRightItem().setOnAction(e -> drawingManager.leftToRightSymmetry());
         uiManager.getRightToLeftItem().setOnAction(e -> drawingManager.rightToLeftSymmetry());
         uiManager.getTopToBottomItem().setOnAction(e -> drawingManager.topToBottomSymmetry());
         uiManager.getBottomToTopItem().setOnAction(e -> drawingManager.bottomToTopSymmetry());
 
         uiManager.getStitchCanvas().setOnMouseClicked(mouseController::handleMouseAction);
+        uiManager.getStitchCanvas().setOnMouseMoved(mouseController::handleMouseMoved);
         uiManager.getStitchCanvas().setOnMouseDragged(mouseController::handleMouseAction);
+        uiManager.getMainScene().addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, event -> {
+            javafx.event.EventTarget target = event.getTarget();
+            if (target != uiManager.getStitchCanvas()) {
+                mouseController.setMode(MouseController.EditMode.DRAW);
+            }
+        });
 
         primaryStage.setTitle("Схема вишивки");
         primaryStage.setScene(uiManager.getMainScene());

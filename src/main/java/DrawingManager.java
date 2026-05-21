@@ -153,4 +153,39 @@ public class DrawingManager {
             }
         }
     }
+
+    public void duplicateSelection(int startX, int startY, int endX, int endY, int pasteX, int pasteY) {
+        int minX = Math.min(startX, endX);
+        int maxX = Math.max(startX, endX);
+        int minY = Math.min(startY, endY);
+        int maxY = Math.max(startY, endY);
+
+        int width = maxX - minX + 1;
+        int height = maxY - minY + 1;
+
+        Color[][] buffer = new Color[height][width];
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                buffer[y][x] = model.getStitch(minX + x, minY + y);
+            }
+        }
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int targetX = pasteX + x;
+                int targetY = pasteY + y;
+
+                if (targetX < model.getWidth() && targetY < model.getHeight()) {
+                    Color c = buffer[y][x];
+                    if (c == null || c.equals(EmbroideryModel.EMPTY)) {
+                        model.setStitch(targetX, targetY, EmbroideryModel.EMPTY);
+                        gc.clearRect(targetX * model.getCellSize(), targetY * model.getCellSize(), model.getCellSize(), model.getCellSize());
+                    } else {
+                        drawCross(targetX, targetY, c);
+                    }
+                }
+            }
+        }
+    }
 }

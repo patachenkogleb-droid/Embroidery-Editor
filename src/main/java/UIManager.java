@@ -15,6 +15,7 @@ public class UIManager {
     private Scene mainScene;
     private VBox sideMenu;
     private Canvas stitchCanvas;
+    private Canvas overlayCanvas;
 
     private Button startButton;
     private Button loadButton;
@@ -54,16 +55,19 @@ public class UIManager {
 
     private StackPane buildDrawingArea(int width, int height, int cellSize) {
         StackPane layers = new StackPane();
-        Image fabricImage = new Image("file:src/assets/background.png");
+        javafx.scene.image.Image fabricImage = new javafx.scene.image.Image("file:src/assets/background.png");
         ImageView backgroundLayer = new ImageView(fabricImage);
         backgroundLayer.setFitWidth(width * cellSize);
         backgroundLayer.setFitHeight(height * cellSize);
 
         stitchCanvas = new Canvas(width * cellSize, height * cellSize);
+        overlayCanvas = new Canvas(width * cellSize, height * cellSize);
+        overlayCanvas.setMouseTransparent(true);
 
         StackPane.setMargin(stitchCanvas, new Insets(10));
+        StackPane.setMargin(overlayCanvas, new Insets(10));
         StackPane.setMargin(backgroundLayer, new Insets(10));
-        layers.getChildren().addAll(backgroundLayer, stitchCanvas);
+        layers.getChildren().addAll(backgroundLayer, stitchCanvas, overlayCanvas);
 
         return layers;
     }
