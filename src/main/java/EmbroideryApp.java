@@ -23,19 +23,22 @@ public class EmbroideryApp extends Application {
     private Canvas stitchCanvas;
     private GraphicsContext gc;
     private Timeline nameTimeline;
+    private DrawingManager dw;
 
     @Override
     public void start(Stage primaryStage) {
-        model = new EmbroideryModel(GRID_WIDTH, GRID_HEIGHT);
+        model = new EmbroideryModel(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE);
         nameTimeline = new Timeline();
 
         BorderPane root = new BorderPane();
 
-        VBox sideMenu = createSideMenu();
-        root.setLeft(sideMenu);
-
         StackPane drawingArea = createDrawingArea();
         root.setCenter(drawingArea);
+
+        dw = new DrawingManager(model, gc);
+
+        VBox sideMenu = createSideMenu();
+        root.setLeft(sideMenu);
 
         Scene scene = new Scene(root, 1280, 720);
         primaryStage.setTitle("Схема вишивки - Автор: П'ятаченко Гліб");
@@ -43,7 +46,6 @@ public class EmbroideryApp extends Application {
         primaryStage.show();
 
         runIntroAnimation(new java.io.File("src/assets/animation.txt"));
-
     }
 
     private VBox createSideMenu() {
@@ -141,12 +143,10 @@ public class EmbroideryApp extends Application {
                 MenuItem topToBottom = new MenuItem("Верхню половину на нижню");
                 MenuItem bottomToTop = new MenuItem("Нижню половину на верхню");
 
-                leftToRight.setOnAction(ae -> model.symmetryLeftToRight());
-                rightToLeft.setOnAction(ae -> {
-                });
-                topToBottom.setOnAction(ae -> model.applyVerticalSymmetry());
-                bottomToTop.setOnAction(ae -> {
-                });
+                leftToRight.setOnAction(ae -> dw.leftToRightSymmetry());
+                rightToLeft.setOnAction(ae -> dw.rightToLeftSymmetry());
+                topToBottom.setOnAction(ae -> dw.topToBottomSymmetry());
+                bottomToTop.setOnAction(ae -> dw.bottomToTopSymmetry());
 
                 mirrorMenu.getItems().addAll(leftToRight, rightToLeft, topToBottom, bottomToTop);
                 mirrorMenu.show(mirrorBtn, javafx.geometry.Side.BOTTOM, 0, 0);
@@ -199,8 +199,7 @@ public class EmbroideryApp extends Application {
                             int y = Integer.parseInt(parts[1]);
                             Color loadedColor = Color.valueOf(parts[2]);
 
-                            model.setStitch(x, y, loadedColor);
-                            drawCross(gc, x, y, loadedColor);
+                            dw.drawCross(x, y, loadedColor);
                         }
                     }
                 } catch (Exception ex) {
@@ -237,48 +236,6 @@ public class EmbroideryApp extends Application {
         return layers;
     }
 
-
-    private void drawCross(GraphicsContext gc, int gridX, int gridY, Color color) {
-        Color currentColor = model.getStitch(gridX, gridY);
-        if (color.equals(currentColor)) {
-            return;
-        }
-
-        model.setStitch(gridX, gridY, color);
-
-        double padding = 2.0;
-        double startX = gridX * CELL_SIZE + padding;
-        double startY = gridY * CELL_SIZE + padding;
-        double endX = (gridX + 1) * CELL_SIZE - padding;
-        double endY = (gridY + 1) * CELL_SIZE - padding;
-
-        javafx.animation.Transition transition = new javafx.animation.Transition() {
-            {
-                setCycleDuration(javafx.util.Duration.seconds(0.3));
-            }
-
-            @Override
-            protected void interpolate(double frac) {
-                gc.clearRect(gridX * CELL_SIZE, gridY * CELL_SIZE, CELL_SIZE, CELL_SIZE);
-                gc.setStroke(color);
-                gc.setLineWidth(2.5);
-
-                if (frac <= 0.5) {
-                    double p1 = frac * 2.0;
-                    double curX = startX + (endX - startX) * p1;
-                    double curY = startY + (endY - startY) * p1;
-                    gc.strokeLine(startX, startY, curX, curY);
-                } else {
-                    gc.strokeLine(startX, startY, endX, endY);
-                    double p2 = (frac - 0.5) * 2.0;
-                    double curX = startX + (endX - startX) * p2;
-                    double curY = endY - (endY - startY) * p2;
-                    gc.strokeLine(startX, endY, curX, curY);
-                }
-            }
-        };
-        transition.play();
-    }
     private void runIntroAnimation(java.io.File file) {
         java.util.List<String[]> stitches = new java.util.ArrayList<>();
         try (java.util.Scanner scanner = new java.util.Scanner(file)) {
@@ -305,7 +262,7 @@ public class EmbroideryApp extends Application {
                                 int x = Integer.parseInt(parts[0]);
                                 int y = Integer.parseInt(parts[1]);
                                 Color color = Color.valueOf(parts[2]);
-                                drawCross(gc, x, y, color);
+                                dw.drawCross(x, y, color);
                             }
                         }
                     });
@@ -328,7 +285,7 @@ public class EmbroideryApp extends Application {
 
         if (event.getButton() == javafx.scene.input.MouseButton.PRIMARY) {
             Color selectedColor = colorPicker.getValue();
-            drawCross(gc, gridX, gridY, selectedColor);
+            dw.drawCross(gridX, gridY, selectedColor);
         } else if (event.getButton() == javafx.scene.input.MouseButton.SECONDARY) {
             model.setStitch(gridX, gridY, EmbroideryModel.EMPTY);
             gc.clearRect(gridX * CELL_SIZE, gridY * CELL_SIZE, CELL_SIZE, CELL_SIZE);
