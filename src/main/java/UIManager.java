@@ -47,7 +47,11 @@ public class UIManager {
         sideMenu = new VBox(15);
         sideMenu.setPrefWidth(360);
         sideMenu.setPadding(new Insets(20));
-        sideMenu.getChildren().addAll(startButton, loadButton, musicButton, exitButton);
+
+        Region initialSpacer = new Region();
+        VBox.setVgrow(initialSpacer, Priority.ALWAYS);
+
+        sideMenu.getChildren().addAll(startButton, initialSpacer, loadButton, musicButton, exitButton);
         root.setLeft(sideMenu);
 
         mainScene = new Scene(root, 1280, 720);
@@ -151,9 +155,9 @@ public class UIManager {
         sideMenu.setAlignment(Pos.TOP_CENTER);
         sideMenu.getChildren().clear();
 
-        Region spacer = new Region();
-        VBox.setVgrow(spacer, Priority.ALWAYS);
+        Region editorSpacer = new Region();
+        VBox.setVgrow(editorSpacer, Priority.ALWAYS);
 
-        sideMenu.getChildren().addAll(editorGrid, saveButton, spacer);
+        sideMenu.getChildren().addAll(editorGrid, saveButton, editorSpacer, loadButton, musicButton, exitButton);
     }
 }
