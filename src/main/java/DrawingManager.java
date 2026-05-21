@@ -6,6 +6,7 @@ public class DrawingManager {
 
     private EmbroideryModel model;
     private GraphicsContext gc;
+    private final java.util.List<javafx.animation.Transition> activeTransitions = new java.util.ArrayList<>();
 
     public DrawingManager(EmbroideryModel model, GraphicsContext gc) {
         this.model = model;
@@ -53,7 +54,16 @@ public class DrawingManager {
                 }
             }
         };
+        transition.setOnFinished(e -> activeTransitions.remove(transition));
+        activeTransitions.add(transition);
         transition.play();
+    }
+
+    public void stopAllAnimations() {
+        for (javafx.animation.Transition t : new java.util.ArrayList<>(activeTransitions)) {
+            t.stop();
+        }
+        activeTransitions.clear();
     }
 
     public void leftToRightSymmetry() {

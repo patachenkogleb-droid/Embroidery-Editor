@@ -1,0 +1,155 @@
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
+import lombok.Getter;
+
+@Getter
+public class UIManager {
+
+    private Scene mainScene;
+    private VBox sideMenu;
+    private Canvas stitchCanvas;
+
+    private Button startButton;
+    private Button loadButton;
+    private Button musicButton;
+    private Button exitButton;
+
+    private ColorPicker colorPicker;
+    private Button saveButton;
+    private Button clearBtn;
+    private Button mirrorBtn;
+    private Button duplicateBtn;
+
+    private MenuItem leftToRightItem;
+    private MenuItem rightToLeftItem;
+    private MenuItem topToBottomItem;
+    private MenuItem bottomToTopItem;
+
+    private GridPane editorGrid;
+
+    public UIManager(int gridWidth, int gridHeight, int cellSize) {
+        BorderPane root = new BorderPane();
+
+        StackPane drawingArea = buildDrawingArea(gridWidth, gridHeight, cellSize);
+        root.setCenter(drawingArea);
+
+        initSystemButtons();
+        initEditorButtons();
+
+        sideMenu = new VBox(15);
+        sideMenu.setPrefWidth(360);
+        sideMenu.setPadding(new Insets(20));
+        sideMenu.getChildren().addAll(startButton, loadButton, musicButton, exitButton);
+        root.setLeft(sideMenu);
+
+        mainScene = new Scene(root, 1280, 720);
+    }
+
+    private StackPane buildDrawingArea(int width, int height, int cellSize) {
+        StackPane layers = new StackPane();
+        Image fabricImage = new Image("file:src/assets/background.png");
+        ImageView backgroundLayer = new ImageView(fabricImage);
+        backgroundLayer.setFitWidth(width * cellSize);
+        backgroundLayer.setFitHeight(height * cellSize);
+
+        stitchCanvas = new Canvas(width * cellSize, height * cellSize);
+
+        StackPane.setMargin(stitchCanvas, new Insets(10));
+        StackPane.setMargin(backgroundLayer, new Insets(10));
+        layers.getChildren().addAll(backgroundLayer, stitchCanvas);
+
+        return layers;
+    }
+
+    private void initSystemButtons() {
+        startButton = new Button("Старт");
+        loadButton = new Button("Завантажити орнамент з файлу");
+        musicButton = new Button("Увімкнути/Вимкнути музику");
+        exitButton = new Button("Закрити програму");
+
+        Button[] systemButtons = {startButton, loadButton, musicButton, exitButton};
+        for (Button btn : systemButtons) {
+            btn.setMaxWidth(Double.MAX_VALUE);
+            btn.setMinHeight(45);
+            btn.setStyle("-fx-font-size: 14px;");
+        }
+    }
+
+    private void initEditorButtons() {
+        colorPicker = new ColorPicker();
+        colorPicker.setOpacity(0);
+
+        editorGrid = new GridPane();
+        editorGrid.setAlignment(Pos.CENTER);
+        editorGrid.setHgap(20);
+        editorGrid.setVgap(20);
+        editorGrid.setPadding(new Insets(0, 0, 10, 0));
+
+        Button colorBtn = new Button();
+        mirrorBtn = new Button();
+        duplicateBtn = new Button();
+        clearBtn = new Button();
+
+        Button[] editorBtns = {colorBtn, mirrorBtn, duplicateBtn, clearBtn};
+        for (Button btn : editorBtns) {
+            btn.setPrefSize(100, 100);
+        }
+
+        ImageView colorIcon = new ImageView(new Image("file:src/assets/color.jpg"));
+        ImageView mirrorIcon = new ImageView(new Image("file:src/assets/mirror1.png"));
+        ImageView duplicateIcon = new ImageView(new Image("file:src/assets/duplicate.png"));
+        ImageView clearIcon = new ImageView(new Image("file:src/assets/clear.png"));
+
+        ImageView[] icons = {colorIcon, mirrorIcon, duplicateIcon, clearIcon};
+        for (ImageView icon : icons) {
+            icon.setFitWidth(60);
+            icon.setFitHeight(60);
+            icon.setPreserveRatio(true);
+        }
+
+        colorBtn.setGraphic(colorIcon);
+        mirrorBtn.setGraphic(mirrorIcon);
+        duplicateBtn.setGraphic(duplicateIcon);
+        clearBtn.setGraphic(clearIcon);
+
+        StackPane stackColor = new StackPane(colorPicker, colorBtn);
+        stackColor.setMaxSize(100, 100);
+
+        editorGrid.add(stackColor, 0, 0);
+        editorGrid.add(mirrorBtn, 1, 0);
+        editorGrid.add(duplicateBtn, 0, 1);
+        editorGrid.add(clearBtn, 1, 1);
+
+        saveButton = new Button("Зберегти схему");
+        saveButton.setMaxWidth(Double.MAX_VALUE);
+        saveButton.setMinHeight(45);
+        saveButton.setStyle("-fx-font-size: 14px;");
+
+        ContextMenu mirrorMenu = new ContextMenu();
+        leftToRightItem = new MenuItem("Ліву половину на праву");
+        rightToLeftItem = new MenuItem("Праву половину на ліву");
+        topToBottomItem = new MenuItem("Верхню половину на нижню");
+        bottomToTopItem = new MenuItem("Нижню половину на верхню");
+        mirrorMenu.getItems().addAll(leftToRightItem, rightToLeftItem, topToBottomItem, bottomToTopItem);
+
+        mirrorBtn.setOnAction(e -> mirrorMenu.show(mirrorBtn, javafx.geometry.Side.BOTTOM, 0, 0));
+        colorBtn.setOnAction(e -> colorPicker.show());
+    }
+
+    public void switchToEditorMode() {
+        sideMenu.setAlignment(Pos.TOP_CENTER);
+        sideMenu.getChildren().clear();
+
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+
+        sideMenu.getChildren().addAll(editorGrid, saveButton, spacer);
+    }
+}
