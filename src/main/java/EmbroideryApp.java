@@ -8,7 +8,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 public class EmbroideryApp extends Application {
@@ -23,7 +22,8 @@ public class EmbroideryApp extends Application {
     private Canvas stitchCanvas;
     private GraphicsContext gc;
     private Timeline nameTimeline;
-    private DrawingManager dw;
+    private DrawingManager drawingManager;
+    private FileManager fileManager;
 
     @Override
     public void start(Stage primaryStage) {
@@ -35,7 +35,8 @@ public class EmbroideryApp extends Application {
         StackPane drawingArea = createDrawingArea();
         root.setCenter(drawingArea);
 
-        dw = new DrawingManager(model, gc);
+        drawingManager = new DrawingManager(model, gc);
+        fileManager = new FileManager(model, gc, drawingManager, stitchCanvas);
 
         VBox sideMenu = createSideMenu();
         root.setLeft(sideMenu);
@@ -108,7 +109,7 @@ public class EmbroideryApp extends Application {
             clearBtn.setGraphic(clearIcon);
 
             StackPane stackColor = new StackPane(colorPicker, colorBtn);
-            stackColor.setMaxSize(100, 100); // Обмежуємо розмір контейнера, щоб не псував сітку
+            stackColor.setMaxSize(100, 100);
 
             editorGrid.add(stackColor, 0, 0);
             editorGrid.add(mirrorBtn, 1, 0);
@@ -143,34 +144,17 @@ public class EmbroideryApp extends Application {
                 MenuItem topToBottom = new MenuItem("Верхню половину на нижню");
                 MenuItem bottomToTop = new MenuItem("Нижню половину на верхню");
 
-                leftToRight.setOnAction(ae -> dw.leftToRightSymmetry());
-                rightToLeft.setOnAction(ae -> dw.rightToLeftSymmetry());
-                topToBottom.setOnAction(ae -> dw.topToBottomSymmetry());
-                bottomToTop.setOnAction(ae -> dw.bottomToTopSymmetry());
+                leftToRight.setOnAction(ae -> drawingManager.leftToRightSymmetry());
+                rightToLeft.setOnAction(ae -> drawingManager.rightToLeftSymmetry());
+                topToBottom.setOnAction(ae -> drawingManager.topToBottomSymmetry());
+                bottomToTop.setOnAction(ae -> drawingManager.bottomToTopSymmetry());
 
                 mirrorMenu.getItems().addAll(leftToRight, rightToLeft, topToBottom, bottomToTop);
                 mirrorMenu.show(mirrorBtn, javafx.geometry.Side.BOTTOM, 0, 0);
             });
 
             saveButton.setOnAction(e -> {
-                FileChooser fileChooser = new FileChooser();
-                fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Текстові файли", "*.txt"));
-                java.io.File file = fileChooser.showSaveDialog(saveButton.getScene().getWindow());
-
-                if (file != null) {
-                    try (java.io.PrintWriter writer = new java.io.PrintWriter(file)) {
-                        for (int y = 0; y < GRID_HEIGHT; y++) {
-                            for (int x = 0; x < GRID_WIDTH; x++) {
-                                Color c = model.getStitch(x, y);
-                                if (c != null && !c.equals(EmbroideryModel.EMPTY)) {
-                                    writer.println(x + "," + y + "," + c.toString());
-                                }
-                            }
-                        }
-                    } catch (Exception ex) {
-                        ex.printStackTrace();
-                    }
-                }
+                fileManager.saveEmbroideryScheme(saveButton.getScene().getWindow());
             });
 
             stitchCanvas.setOnMouseClicked(ev -> handleMouseAction(ev));
@@ -178,34 +162,7 @@ public class EmbroideryApp extends Application {
         });
 
         loadButton.setOnAction(event -> {
-            FileChooser fileChooser = new FileChooser();
-            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Текстові файли", "*.txt"));
-            java.io.File file = fileChooser.showOpenDialog(loadButton.getScene().getWindow());
-
-            if (file != null) {
-                try (java.util.Scanner scanner = new java.util.Scanner(file)) {
-                    model.clear();
-                    gc.clearRect(0, 0, stitchCanvas.getWidth(), stitchCanvas.getHeight());
-
-                    while (scanner.hasNextLine()) {
-                        String line = scanner.nextLine().trim();
-                        if (line.isEmpty()) {
-                            continue;
-                        }
-
-                        String[] parts = line.split(",");
-                        if (parts.length == 3) {
-                            int x = Integer.parseInt(parts[0]);
-                            int y = Integer.parseInt(parts[1]);
-                            Color loadedColor = Color.valueOf(parts[2]);
-
-                            dw.drawCross(x, y, loadedColor);
-                        }
-                    }
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                }
-            }
+            fileManager.loadEmbroiderySchemeFromFile(loadButton.getScene().getWindow());
         });
 
         musicButton.setOnAction(event -> {});
@@ -262,12 +219,12 @@ public class EmbroideryApp extends Application {
                                 int x = Integer.parseInt(parts[0]);
                                 int y = Integer.parseInt(parts[1]);
                                 Color color = Color.valueOf(parts[2]);
-                                dw.drawCross(x, y, color);
+                                drawingManager.drawCross(x, y, color);
                             }
                         }
                     });
 
-                    Thread.sleep(100);
+                    Thread.sleep(70);
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -285,7 +242,7 @@ public class EmbroideryApp extends Application {
 
         if (event.getButton() == javafx.scene.input.MouseButton.PRIMARY) {
             Color selectedColor = colorPicker.getValue();
-            dw.drawCross(gridX, gridY, selectedColor);
+            drawingManager.drawCross(gridX, gridY, selectedColor);
         } else if (event.getButton() == javafx.scene.input.MouseButton.SECONDARY) {
             model.setStitch(gridX, gridY, EmbroideryModel.EMPTY);
             gc.clearRect(gridX * CELL_SIZE, gridY * CELL_SIZE, CELL_SIZE, CELL_SIZE);
