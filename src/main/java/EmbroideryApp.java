@@ -12,14 +12,15 @@ public class EmbroideryApp extends Application {
     public void start(Stage primaryStage) {
         EmbroideryModel model = new EmbroideryModel(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE);
         UIManager uiManager = new UIManager(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE);
-
         GraphicsContext gc = uiManager.getStitchCanvas().getGraphicsContext2D();
-
         DrawingManager drawingManager = new DrawingManager(model, gc);
         FileManager fileManager = new FileManager(model, gc, drawingManager, uiManager.getStitchCanvas());
+        MusicManager musicManager = new MusicManager("src/assets/music.mp3");
         AnimationManager animationManager = new AnimationManager(drawingManager);
         GraphicsContext overlayGc = uiManager.getOverlayCanvas().getGraphicsContext2D();
         MouseController mouseController = new MouseController(drawingManager, model, gc, overlayGc, uiManager.getColorPicker());
+
+        musicManager.startMusic();
 
         uiManager.getStartButton().setOnAction(e -> {
             animationManager.stopAnimation();
@@ -30,7 +31,7 @@ public class EmbroideryApp extends Application {
         });
 
         uiManager.getLoadButton().setOnAction(e -> fileManager.loadEmbroiderySchemeFromFile(primaryStage));
-        uiManager.getMusicButton().setOnAction(e -> {});
+        uiManager.getMusicButton().setOnAction(e -> musicManager.toggleMusic());
         uiManager.getExitButton().setOnAction(e -> javafx.application.Platform.exit());
 
         uiManager.getSaveButton().setOnAction(e -> fileManager.saveEmbroideryScheme(primaryStage));
@@ -45,6 +46,11 @@ public class EmbroideryApp extends Application {
         uiManager.getRightToLeftItem().setOnAction(e -> drawingManager.rightToLeftSymmetry());
         uiManager.getTopToBottomItem().setOnAction(e -> drawingManager.topToBottomSymmetry());
         uiManager.getBottomToTopItem().setOnAction(e -> drawingManager.bottomToTopSymmetry());
+        uiManager.getAutoSymHorizontalItem().setOnAction(e ->
+                mouseController.setAutoSymHorizontal(uiManager.getAutoSymHorizontalItem().isSelected()));
+
+        uiManager.getAutoSymVerticalItem().setOnAction(e ->
+                mouseController.setAutoSymVertical(uiManager.getAutoSymVerticalItem().isSelected()));
 
         uiManager.getStitchCanvas().setOnMouseClicked(mouseController::handleMouseAction);
         uiManager.getStitchCanvas().setOnMouseMoved(mouseController::handleMouseMoved);
@@ -56,7 +62,7 @@ public class EmbroideryApp extends Application {
             }
         });
 
-        primaryStage.setTitle("Схема вишивки");
+        primaryStage.setTitle("Схема вишивки - Автор: П'ятаченко Гліб");
         primaryStage.setScene(uiManager.getMainScene());
         primaryStage.show();
 

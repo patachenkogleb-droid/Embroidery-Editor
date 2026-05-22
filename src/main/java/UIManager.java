@@ -32,11 +32,14 @@ public class UIManager {
     private MenuItem rightToLeftItem;
     private MenuItem topToBottomItem;
     private MenuItem bottomToTopItem;
+    private CheckMenuItem autoSymHorizontalItem;
+    private CheckMenuItem autoSymVerticalItem;
 
     private GridPane editorGrid;
 
     public UIManager(int gridWidth, int gridHeight, int cellSize) {
         BorderPane root = new BorderPane();
+        root.setStyle("-fx-background-image: url('file:src/assets/background.jpg'); -fx-background-size: cover;");
 
         StackPane drawingArea = buildDrawingArea(gridWidth, gridHeight, cellSize);
         root.setCenter(drawingArea);
@@ -59,7 +62,7 @@ public class UIManager {
 
     private StackPane buildDrawingArea(int width, int height, int cellSize) {
         StackPane layers = new StackPane();
-        javafx.scene.image.Image fabricImage = new javafx.scene.image.Image("file:src/assets/background.png");
+        Image fabricImage = new Image("file:src/assets/canvas.png");
         ImageView backgroundLayer = new ImageView(fabricImage);
         backgroundLayer.setFitWidth(width * cellSize);
         backgroundLayer.setFitHeight(height * cellSize);
@@ -68,26 +71,30 @@ public class UIManager {
         overlayCanvas = new Canvas(width * cellSize, height * cellSize);
         overlayCanvas.setMouseTransparent(true);
 
-        StackPane.setMargin(stitchCanvas, new Insets(10));
-        StackPane.setMargin(overlayCanvas, new Insets(10));
-        StackPane.setMargin(backgroundLayer, new Insets(10));
+        layers.setStyle("-fx-border-color: #3C2214; -fx-border-width: 10px; -fx-border-style: solid;");
+
         layers.getChildren().addAll(backgroundLayer, stitchCanvas, overlayCanvas);
 
         return layers;
     }
 
     private void initSystemButtons() {
-        startButton = new Button("Старт");
+        startButton = new Button("Створити\n" +
+                "орнамент");
         loadButton = new Button("Завантажити орнамент з файлу");
         musicButton = new Button("Увімкнути/Вимкнути музику");
         exitButton = new Button("Закрити програму");
 
-        Button[] systemButtons = {startButton, loadButton, musicButton, exitButton};
+        Button[] systemButtons = {loadButton, musicButton, exitButton};
         for (Button btn : systemButtons) {
             btn.setMaxWidth(Double.MAX_VALUE);
             btn.setMinHeight(45);
             btn.setStyle("-fx-font-size: 14px;");
         }
+
+        startButton.setMaxWidth(Double.MAX_VALUE);
+        startButton.setMinHeight(200);
+        startButton.setStyle("-fx-font-size: 32px; -fx-font-weight: bold;");
     }
 
     private void initEditorButtons() {
@@ -110,7 +117,7 @@ public class UIManager {
             btn.setPrefSize(100, 100);
         }
 
-        ImageView colorIcon = new ImageView(new Image("file:src/assets/color.jpg"));
+        ImageView colorIcon = new ImageView(new Image("file:src/assets/color.png"));
         ImageView mirrorIcon = new ImageView(new Image("file:src/assets/mirror1.png"));
         ImageView duplicateIcon = new ImageView(new Image("file:src/assets/duplicate.png"));
         ImageView clearIcon = new ImageView(new Image("file:src/assets/clear.png"));
@@ -145,7 +152,15 @@ public class UIManager {
         rightToLeftItem = new MenuItem("Праву половину на ліву");
         topToBottomItem = new MenuItem("Верхню половину на нижню");
         bottomToTopItem = new MenuItem("Нижню половину на верхню");
-        mirrorMenu.getItems().addAll(leftToRightItem, rightToLeftItem, topToBottomItem, bottomToTopItem);
+
+        autoSymHorizontalItem = new CheckMenuItem("Авто-симетрія: Горизонтальна");
+        autoSymVerticalItem = new CheckMenuItem("Авто-симетрія: Вертикальна");
+
+        mirrorMenu.getItems().addAll(
+                leftToRightItem, rightToLeftItem, topToBottomItem, bottomToTopItem,
+                new SeparatorMenuItem(),
+                autoSymHorizontalItem, autoSymVerticalItem
+        );;
 
         mirrorBtn.setOnAction(e -> mirrorMenu.show(mirrorBtn, javafx.geometry.Side.BOTTOM, 0, 0));
         colorBtn.setOnAction(e -> colorPicker.show());

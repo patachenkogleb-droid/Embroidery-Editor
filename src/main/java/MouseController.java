@@ -24,6 +24,9 @@ public class MouseController {
     private int selX1, selY1;
     private int selX2, selY2;
 
+    private boolean autoSymHorizontal = false;
+    private boolean autoSymVertical = false;
+
     public MouseController(DrawingManager drawingManager, EmbroideryModel model, GraphicsContext gc, GraphicsContext overlayGc, ColorPicker colorPicker) {
         this.drawingManager = drawingManager;
         this.model = model;
@@ -45,12 +48,15 @@ public class MouseController {
             return;
         }
 
+        if (event.getEventType() == MouseEvent.MOUSE_DRAGGED && currentMode != EditMode.DRAW) {
+            return;
+        }
+
         if (event.getButton() == MouseButton.SECONDARY) {
             if (currentMode != EditMode.DRAW) {
                 setMode(EditMode.DRAW);
             } else {
-                model.setStitch(gridX, gridY, EmbroideryModel.EMPTY);
-                gc.clearRect(gridX * model.getCellSize(), gridY * model.getCellSize(), model.getCellSize(), model.getCellSize());
+                applySymmetricAction(gridX, gridY, null, true);
             }
             return;
         }
@@ -59,7 +65,7 @@ public class MouseController {
             switch (currentMode) {
                 case DRAW:
                     Color selectedColor = colorPicker.getValue();
-                    drawingManager.drawCross(gridX, gridY, selectedColor);
+                    applySymmetricAction(gridX, gridY, selectedColor, false);
                     break;
                 case DUPLICATE_START:
                     selX1 = gridX;
@@ -124,7 +130,41 @@ public class MouseController {
         overlayGc.strokeRect(pasteX * cs, pasteY * cs, width, height);
     }
 
+    private void applySymmetricAction(int x, int y, Color color, boolean isErase) {
+        int mirrorX = model.getWidth() - 1 - x;
+        int mirrorY = model.getHeight() - 1 - y;
+
+        executeAction(x, y, color, isErase);
+
+        if (autoSymHorizontal) {
+            executeAction(mirrorX, y, color, isErase);
+        }
+        if (autoSymVertical) {
+            executeAction(x, mirrorY, color, isErase);
+        }
+        if (autoSymHorizontal && autoSymVertical) {
+            executeAction(mirrorX, mirrorY, color, isErase);
+        }
+    }
+
+    private void executeAction(int x, int y, Color color, boolean isErase) {
+        if (isErase) {
+            model.setStitch(x, y, EmbroideryModel.EMPTY);
+            gc.clearRect(x * model.getCellSize(), y * model.getCellSize(), model.getCellSize(), model.getCellSize());
+        } else {
+            drawingManager.drawCross(x, y, color);
+        }
+    }
+
     private void clearOverlay() {
         overlayGc.clearRect(0, 0, model.getWidth() * model.getCellSize(), model.getHeight() * model.getCellSize());
+    }
+
+    public void setAutoSymHorizontal(boolean autoSymHorizontal) {
+        this.autoSymHorizontal = autoSymHorizontal;
+    }
+
+    public void setAutoSymVertical(boolean autoSymVertical) {
+        this.autoSymVertical = autoSymVertical;
     }
 }
