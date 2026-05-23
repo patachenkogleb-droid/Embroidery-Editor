@@ -7,7 +7,6 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
 import lombok.Getter;
 
 @Getter
@@ -20,7 +19,6 @@ public class UIManager {
     private Canvas gridCanvas;
     private StackPane drawingArea;
 
-    private Button startButton;
     private Button loadButton;
     private Button settingsButton;
     private Button exitButton;
@@ -53,11 +51,12 @@ public class UIManager {
         sideMenu = new VBox(15);
         sideMenu.setPrefWidth(360);
         sideMenu.setPadding(new Insets(20));
+        sideMenu.setAlignment(Pos.TOP_CENTER);
 
-        Region initialSpacer = new Region();
-        VBox.setVgrow(initialSpacer, Priority.ALWAYS);
+        Region editorSpacer = new Region();
+        VBox.setVgrow(editorSpacer, Priority.ALWAYS);
 
-        sideMenu.getChildren().addAll(startButton, initialSpacer, loadButton, settingsButton, exitButton);
+        sideMenu.getChildren().addAll(editorGrid, settingsButton, editorSpacer, saveButton, loadButton, exitButton);
         root.setLeft(sideMenu);
 
         mainScene = new Scene(root, 1280, 720);
@@ -80,36 +79,22 @@ public class UIManager {
     }
 
     private void initSystemButtons() {
-        startButton = new Button("Створити\n" +
-                "орнамент");
-        loadButton = new Button("Завантажити орнамент з файлу");
+        loadButton = new Button("Завантажити схему з файлу");
         settingsButton = new Button("Налаштування");
-        exitButton = new Button("Закрити програму");
+        exitButton = new Button("Вихід");
 
-        Button[] systemButtons = {startButton, loadButton, settingsButton, exitButton};
+        Button[] systemButtons = {loadButton, settingsButton, exitButton};
         for (Button btn : systemButtons) {
             btn.setMaxWidth(Double.MAX_VALUE);
             btn.setMinHeight(45);
             btn.setStyle("-fx-font-size: 14px;");
         }
-
-        startButton.setMaxWidth(Double.MAX_VALUE);
-        startButton.setMinHeight(200);
-        startButton.setStyle(
-                "-fx-background-color: rgba(255, 255, 255, 0.85);" +
-                        "-fx-border-color: #3C2214;" +
-                        "-fx-border-width: 2px;" +
-                        "-fx-border-radius: 10px;" +
-                        "-fx-background-radius: 10px;" +
-                        "-fx-font-size: 28px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-text-fill: #3C2214;" +
-                        "-fx-cursor: hand;"
-        );    }
+    }
 
     private void initEditorButtons() {
         colorPicker = new ColorPicker();
         colorPicker.setOpacity(0);
+        colorPicker = new ColorPicker(javafx.scene.paint.Color.RED);
 
         editorGrid = new GridPane();
         editorGrid.setAlignment(Pos.CENTER);
@@ -152,7 +137,7 @@ public class UIManager {
         editorGrid.add(duplicateBtn, 0, 1);
         editorGrid.add(clearBtn, 1, 1);
 
-        saveButton = new Button("Зберегти схему");
+        saveButton = new Button("Зберегти схему у файл");
         saveButton.setMaxWidth(Double.MAX_VALUE);
         saveButton.setMinHeight(45);
         saveButton.setStyle("-fx-font-size: 14px;");
@@ -174,16 +159,6 @@ public class UIManager {
 
         mirrorBtn.setOnAction(e -> mirrorMenu.show(mirrorBtn, javafx.geometry.Side.BOTTOM, 0, 0));
         colorBtn.setOnAction(e -> colorPicker.show());
-    }
-
-    public void switchToEditorMode() {
-        sideMenu.setAlignment(Pos.TOP_CENTER);
-        sideMenu.getChildren().clear();
-
-        Region editorSpacer = new Region();
-        VBox.setVgrow(editorSpacer, Priority.ALWAYS);
-
-        sideMenu.getChildren().addAll(editorGrid, saveButton, editorSpacer, loadButton, settingsButton, exitButton);
     }
 
     public void drawGrid(int step, int width, int height, int cellSize) {

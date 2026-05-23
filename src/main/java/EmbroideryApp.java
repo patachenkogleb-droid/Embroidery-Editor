@@ -46,7 +46,7 @@ public class EmbroideryApp extends Application {
         });
 
         CheckMenuItem gridToggleItem = new CheckMenuItem("Відображати сітку");
-        gridToggleItem.setSelected(true);
+        gridToggleItem.setSelected(false);
         gridToggleItem.setOnAction(e -> uiManager.getGridCanvas().setVisible(gridToggleItem.isSelected()));
 
         ColorPicker bgColorPicker = new ColorPicker(Color.WHITE);
@@ -70,48 +70,36 @@ public class EmbroideryApp extends Application {
         settingsMenu.getItems().addAll(spinnerItem, gridToggleItem, bgItem, musicItem);
 
         uiManager.getSettingsButton().setOnAction(e -> {
-            settingsMenu.show(uiManager.getSettingsButton(), Side.RIGHT, 0, 0);
+            settingsMenu.show(uiManager.getSettingsButton(), Side.BOTTOM, 0, 0);
         });
-
-        uiManager.getSettingsButton().setOnAction(e -> {
-            settingsMenu.show(uiManager.getSettingsButton(), Side.RIGHT, 0, 0);
-        });
-
-        uiManager.getStartButton().setOnAction(e -> {
-            animationManager.stopAnimation();
-            drawingManager.stopAllAnimations();
-            uiManager.switchToEditorMode();
-            model.clear();
-            gc.clearRect(0, 0, uiManager.getStitchCanvas().getWidth(), uiManager.getStitchCanvas().getHeight());
-            uiManager.getGridCanvas().setVisible(gridToggleItem.isSelected());
-            uiManager.drawGrid(gridSpinner.getValue(), GRID_WIDTH, GRID_HEIGHT, CELL_SIZE);
-        });
-
         uiManager.getLoadButton().setOnAction(e -> fileManager.loadEmbroiderySchemeFromFile(primaryStage));
-
         uiManager.getExitButton().setOnAction(e -> javafx.application.Platform.exit());
+
 
         uiManager.getSaveButton().setOnAction(e -> fileManager.saveEmbroideryScheme(primaryStage));
         uiManager.getClearBtn().setOnAction(e -> {
+            animationManager.stopAnimation();
+            drawingManager.stopAllAnimations();
             model.clear();
             gc.clearRect(0, 0, uiManager.getStitchCanvas().getWidth(), uiManager.getStitchCanvas().getHeight());
         });
         uiManager.getDuplicateBtn().setOnAction(e -> {
             mouseController.setMode(MouseController.EditMode.DUPLICATE_START);
         });
+
         uiManager.getLeftToRightItem().setOnAction(e -> drawingManager.leftToRightSymmetry());
         uiManager.getRightToLeftItem().setOnAction(e -> drawingManager.rightToLeftSymmetry());
         uiManager.getTopToBottomItem().setOnAction(e -> drawingManager.topToBottomSymmetry());
         uiManager.getBottomToTopItem().setOnAction(e -> drawingManager.bottomToTopSymmetry());
         uiManager.getAutoSymHorizontalItem().setOnAction(e ->
                 mouseController.setAutoSymHorizontal(uiManager.getAutoSymHorizontalItem().isSelected()));
-
         uiManager.getAutoSymVerticalItem().setOnAction(e ->
                 mouseController.setAutoSymVertical(uiManager.getAutoSymVerticalItem().isSelected()));
 
         uiManager.getStitchCanvas().setOnMouseClicked(mouseController::handleMouseAction);
         uiManager.getStitchCanvas().setOnMouseMoved(mouseController::handleMouseMoved);
         uiManager.getStitchCanvas().setOnMouseDragged(mouseController::handleMouseAction);
+
         uiManager.getMainScene().addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, event -> {
             javafx.event.EventTarget target = event.getTarget();
             if (target != uiManager.getStitchCanvas()) {
@@ -122,6 +110,8 @@ public class EmbroideryApp extends Application {
         primaryStage.setTitle("Схема вишивки - Автор: П'ятаченко Гліб");
         primaryStage.setScene(uiManager.getMainScene());
         primaryStage.show();
+
+        uiManager.drawGrid(gridSpinner.getValue(), GRID_WIDTH, GRID_HEIGHT, CELL_SIZE);
 
         animationManager.runIntroAnimation(new java.io.File("src/assets/animation.txt"));
     }
