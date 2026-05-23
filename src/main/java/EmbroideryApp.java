@@ -1,14 +1,9 @@
 import javafx.application.Application;
 import javafx.geometry.Side;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.*;
 import javafx.stage.Stage;
 import javafx.geometry.Pos;
-import javafx.scene.control.CheckMenuItem;
-import javafx.scene.control.ColorPicker;
-import javafx.scene.control.ContextMenu;
-import javafx.scene.control.CustomMenuItem;
-import javafx.scene.control.Label;
-import javafx.scene.control.Spinner;
 import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 
@@ -45,9 +40,11 @@ public class EmbroideryApp extends Application {
             uiManager.drawGrid(newVal, GRID_WIDTH, GRID_HEIGHT, CELL_SIZE);
         });
 
-        CheckMenuItem gridToggleItem = new CheckMenuItem("Відображати сітку");
-        gridToggleItem.setSelected(false);
-        gridToggleItem.setOnAction(e -> uiManager.getGridCanvas().setVisible(gridToggleItem.isSelected()));
+        CheckBox gridToggleCheck = new CheckBox("Відображати сітку");
+        gridToggleCheck.setSelected(false);
+        CustomMenuItem gridToggleItem = new CustomMenuItem(gridToggleCheck);
+        gridToggleItem.setHideOnClick(false);
+        gridToggleCheck.setOnAction(e -> uiManager.getGridCanvas().setVisible(gridToggleCheck.isSelected()));
 
         ColorPicker bgColorPicker = new ColorPicker(Color.WHITE);
         HBox bgBox = new HBox(10, new Label("Колір фону:"), bgColorPicker);
@@ -63,20 +60,23 @@ public class EmbroideryApp extends Application {
             uiManager.getDrawingArea().setStyle("-fx-border-color: #3C2214; -fx-border-width: 10px; -fx-border-style: solid; -fx-background-color: " + hex + ";");
         });
 
-        CheckMenuItem musicItem = new CheckMenuItem("Фонова музика");
-        musicItem.setSelected(true);
-        musicItem.setOnAction(e -> musicManager.toggleMusic());
+        CheckBox musicCheck = new CheckBox("Фонова музика");
+        musicCheck.setSelected(true);
+        CustomMenuItem musicItem = new CustomMenuItem(musicCheck);
+        musicItem.setHideOnClick(false);
+        musicCheck.setOnAction(e -> musicManager.toggleMusic());
 
         settingsMenu.getItems().addAll(spinnerItem, gridToggleItem, bgItem, musicItem);
 
         uiManager.getSettingsButton().setOnAction(e -> {
             settingsMenu.show(uiManager.getSettingsButton(), Side.BOTTOM, 0, 0);
         });
+        settingsMenu.setOnShowing(e -> uiManager.getSettingsButton().setStyle("-fx-font-size: 14px; -fx-border-color: #3399FF; -fx-border-width: 2px; -fx-border-radius: 3px;"));
+        settingsMenu.setOnHidden(e -> uiManager.getSettingsButton().setStyle("-fx-font-size: 14px;"));
         uiManager.getLoadButton().setOnAction(e -> fileManager.loadEmbroiderySchemeFromFile(primaryStage));
         uiManager.getExitButton().setOnAction(e -> javafx.application.Platform.exit());
-
-
         uiManager.getSaveButton().setOnAction(e -> fileManager.saveEmbroideryScheme(primaryStage));
+
         uiManager.getClearBtn().setOnAction(e -> {
             animationManager.stopAnimation();
             drawingManager.stopAllAnimations();
@@ -85,16 +85,18 @@ public class EmbroideryApp extends Application {
         });
         uiManager.getDuplicateBtn().setOnAction(e -> {
             mouseController.setMode(MouseController.EditMode.DUPLICATE_START);
+            uiManager.getDuplicateBtn().setStyle("-fx-border-color: #3399FF; -fx-border-width: 2px; -fx-border-radius: 3px;");
         });
+        mouseController.setOnModeReset(() -> uiManager.getDuplicateBtn().setStyle(""));
 
         uiManager.getLeftToRightItem().setOnAction(e -> drawingManager.leftToRightSymmetry());
         uiManager.getRightToLeftItem().setOnAction(e -> drawingManager.rightToLeftSymmetry());
         uiManager.getTopToBottomItem().setOnAction(e -> drawingManager.topToBottomSymmetry());
         uiManager.getBottomToTopItem().setOnAction(e -> drawingManager.bottomToTopSymmetry());
-        uiManager.getAutoSymHorizontalItem().setOnAction(e ->
-                mouseController.setAutoSymHorizontal(uiManager.getAutoSymHorizontalItem().isSelected()));
-        uiManager.getAutoSymVerticalItem().setOnAction(e ->
-                mouseController.setAutoSymVertical(uiManager.getAutoSymVerticalItem().isSelected()));
+        uiManager.getAutoSymHorizontalCheck().setOnAction(e ->
+                mouseController.setAutoSymHorizontal(uiManager.getAutoSymHorizontalCheck().isSelected()));
+        uiManager.getAutoSymVerticalCheck().setOnAction(e ->
+                mouseController.setAutoSymVertical(uiManager.getAutoSymVerticalCheck().isSelected()));
 
         uiManager.getStitchCanvas().setOnMouseClicked(mouseController::handleMouseAction);
         uiManager.getStitchCanvas().setOnMouseMoved(mouseController::handleMouseMoved);

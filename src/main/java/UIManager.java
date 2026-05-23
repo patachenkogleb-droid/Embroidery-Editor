@@ -33,8 +33,8 @@ public class UIManager {
     private MenuItem rightToLeftItem;
     private MenuItem topToBottomItem;
     private MenuItem bottomToTopItem;
-    private CheckMenuItem autoSymHorizontalItem;
-    private CheckMenuItem autoSymVerticalItem;
+    private CheckBox autoSymHorizontalCheck;
+    private CheckBox autoSymVerticalCheck;
 
     private GridPane editorGrid;
 
@@ -79,15 +79,17 @@ public class UIManager {
     }
 
     private void initSystemButtons() {
+        saveButton = new Button("Зберегти схему у файл");
         loadButton = new Button("Завантажити схему з файлу");
         settingsButton = new Button("Налаштування");
         exitButton = new Button("Вихід");
 
-        Button[] systemButtons = {loadButton, settingsButton, exitButton};
+        Button[] systemButtons = {saveButton, loadButton, settingsButton, exitButton};
         for (Button btn : systemButtons) {
             btn.setMaxWidth(Double.MAX_VALUE);
             btn.setMinHeight(45);
             btn.setStyle("-fx-font-size: 14px;");
+            btn.setFocusTraversable(false);
         }
     }
 
@@ -110,6 +112,7 @@ public class UIManager {
         Button[] editorBtns = {colorBtn, mirrorBtn, duplicateBtn, clearBtn};
         for (Button btn : editorBtns) {
             btn.setPrefSize(100, 100);
+            btn.setFocusTraversable(false);
         }
 
         ImageView colorIcon = new ImageView(new Image("file:src/assets/color.png"));
@@ -137,27 +140,37 @@ public class UIManager {
         editorGrid.add(duplicateBtn, 0, 1);
         editorGrid.add(clearBtn, 1, 1);
 
-        saveButton = new Button("Зберегти схему у файл");
-        saveButton.setMaxWidth(Double.MAX_VALUE);
-        saveButton.setMinHeight(45);
-        saveButton.setStyle("-fx-font-size: 14px;");
 
         ContextMenu mirrorMenu = new ContextMenu();
-        leftToRightItem = new MenuItem("Ліву половину на праву");
-        rightToLeftItem = new MenuItem("Праву половину на ліву");
-        topToBottomItem = new MenuItem("Верхню половину на нижню");
-        bottomToTopItem = new MenuItem("Нижню половину на верхню");
 
-        autoSymHorizontalItem = new CheckMenuItem("Авто-симетрія: Горизонтальна");
-        autoSymVerticalItem = new CheckMenuItem("Авто-симетрія: Вертикальна");
+        leftToRightItem = new CustomMenuItem(new Label("Ліву половину на праву"));
+        rightToLeftItem = new CustomMenuItem(new Label("Праву половину на ліву"));
+        topToBottomItem = new CustomMenuItem(new Label("Верхню половину на нижню"));
+        bottomToTopItem = new CustomMenuItem(new Label("Нижню половину на верхню"));
+
+        MenuItem[] items = {leftToRightItem, rightToLeftItem, topToBottomItem, bottomToTopItem};
+        for (MenuItem item : items){
+            ((CustomMenuItem) item).setHideOnClick(false);
+        }
+
+        autoSymHorizontalCheck = new CheckBox("Авто-симетрія: Горизонтальна");
+        CustomMenuItem autoSymHItem = new CustomMenuItem(autoSymHorizontalCheck);
+        autoSymHItem.setHideOnClick(false);
+
+        autoSymVerticalCheck = new CheckBox("Авто-симетрія: Вертикальна");
+        CustomMenuItem autoSymVItem = new CustomMenuItem(autoSymVerticalCheck);
+        autoSymVItem.setHideOnClick(false);
 
         mirrorMenu.getItems().addAll(
                 leftToRightItem, rightToLeftItem, topToBottomItem, bottomToTopItem,
                 new SeparatorMenuItem(),
-                autoSymHorizontalItem, autoSymVerticalItem
-        );;
+                autoSymHItem, autoSymVItem
+        );
 
         mirrorBtn.setOnAction(e -> mirrorMenu.show(mirrorBtn, javafx.geometry.Side.BOTTOM, 0, 0));
+        mirrorMenu.setOnShowing(e -> mirrorBtn.setStyle("-fx-border-color: #3399FF; -fx-border-width: 2px; -fx-border-radius: 3px;"));
+        mirrorMenu.setOnHidden(e -> mirrorBtn.setStyle(""));
+
         colorBtn.setOnAction(e -> colorPicker.show());
     }
 

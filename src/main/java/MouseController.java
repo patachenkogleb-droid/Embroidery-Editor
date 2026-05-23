@@ -3,7 +3,9 @@ import javafx.scene.control.ColorPicker;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
+import lombok.Setter;
 
+@Setter
 public class MouseController {
 
     public enum EditMode {
@@ -27,6 +29,8 @@ public class MouseController {
     private boolean autoSymHorizontal = false;
     private boolean autoSymVertical = false;
 
+    private Runnable onModeReset;
+
     public MouseController(DrawingManager drawingManager, EmbroideryModel model, GraphicsContext gc, GraphicsContext overlayGc, ColorPicker colorPicker) {
         this.drawingManager = drawingManager;
         this.model = model;
@@ -38,6 +42,9 @@ public class MouseController {
     public void setMode(EditMode mode) {
         this.currentMode = mode;
         clearOverlay();
+        if (mode == EditMode.DRAW && onModeReset != null) {
+            onModeReset.run();
+        }
     }
 
     public void handleMouseAction(MouseEvent event) {
@@ -158,13 +165,5 @@ public class MouseController {
 
     private void clearOverlay() {
         overlayGc.clearRect(0, 0, model.getWidth() * model.getCellSize(), model.getHeight() * model.getCellSize());
-    }
-
-    public void setAutoSymHorizontal(boolean autoSymHorizontal) {
-        this.autoSymHorizontal = autoSymHorizontal;
-    }
-
-    public void setAutoSymVertical(boolean autoSymVertical) {
-        this.autoSymVertical = autoSymVertical;
     }
 }
