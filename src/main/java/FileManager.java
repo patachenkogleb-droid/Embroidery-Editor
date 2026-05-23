@@ -46,8 +46,6 @@ public class FileManager {
 
         if (file != null) {
             try (java.util.Scanner scanner = new java.util.Scanner(file)) {
-                model.clear();
-                gc.clearRect(0, 0, stitchCanvas.getWidth(), stitchCanvas.getHeight());
 
                 while (scanner.hasNextLine()) {
                     String line = scanner.nextLine().trim();
