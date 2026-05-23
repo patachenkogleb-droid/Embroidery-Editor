@@ -1,6 +1,16 @@
 import javafx.application.Application;
+import javafx.geometry.Side;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.stage.Stage;
+import javafx.geometry.Pos;
+import javafx.scene.control.CheckMenuItem;
+import javafx.scene.control.ColorPicker;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.CustomMenuItem;
+import javafx.scene.control.Label;
+import javafx.scene.control.Spinner;
+import javafx.scene.layout.HBox;
+import javafx.scene.paint.Color;
 
 public class EmbroideryApp extends Application {
 
@@ -22,16 +32,63 @@ public class EmbroideryApp extends Application {
 
         musicManager.startMusic();
 
+        ContextMenu settingsMenu = new ContextMenu();
+
+        Spinner<Integer> gridSpinner = new Spinner<>(1, 50, 5);
+        gridSpinner.setPrefWidth(80);
+        HBox spinnerBox = new HBox(10, new Label("Крок сітки:"), gridSpinner);
+        spinnerBox.setAlignment(Pos.CENTER_LEFT);
+        CustomMenuItem spinnerItem = new CustomMenuItem(spinnerBox);
+        spinnerItem.setHideOnClick(false);
+
+        gridSpinner.valueProperty().addListener((obs, oldVal, newVal) -> {
+            uiManager.drawGrid(newVal, GRID_WIDTH, GRID_HEIGHT, CELL_SIZE);
+        });
+
+        CheckMenuItem gridToggleItem = new CheckMenuItem("Відображати сітку");
+        gridToggleItem.setSelected(true);
+        gridToggleItem.setOnAction(e -> uiManager.getGridCanvas().setVisible(gridToggleItem.isSelected()));
+
+        ColorPicker bgColorPicker = new ColorPicker(Color.WHITE);
+        HBox bgBox = new HBox(10, new Label("Колір фону:"), bgColorPicker);
+        bgBox.setAlignment(Pos.CENTER_LEFT);
+        CustomMenuItem bgItem = new CustomMenuItem(bgBox);
+        bgItem.setHideOnClick(false);
+
+        bgColorPicker.setOnAction(e -> {
+            String hex = String.format("#%02X%02X%02X",
+                    (int) (bgColorPicker.getValue().getRed() * 255),
+                    (int) (bgColorPicker.getValue().getGreen() * 255),
+                    (int) (bgColorPicker.getValue().getBlue() * 255));
+            uiManager.getDrawingArea().setStyle("-fx-border-color: #3C2214; -fx-border-width: 10px; -fx-border-style: solid; -fx-background-color: " + hex + ";");
+        });
+
+        CheckMenuItem musicItem = new CheckMenuItem("Фонова музика");
+        musicItem.setSelected(true);
+        musicItem.setOnAction(e -> musicManager.toggleMusic());
+
+        settingsMenu.getItems().addAll(spinnerItem, gridToggleItem, bgItem, musicItem);
+
+        uiManager.getSettingsButton().setOnAction(e -> {
+            settingsMenu.show(uiManager.getSettingsButton(), Side.RIGHT, 0, 0);
+        });
+
+        uiManager.getSettingsButton().setOnAction(e -> {
+            settingsMenu.show(uiManager.getSettingsButton(), Side.RIGHT, 0, 0);
+        });
+
         uiManager.getStartButton().setOnAction(e -> {
             animationManager.stopAnimation();
             drawingManager.stopAllAnimations();
             uiManager.switchToEditorMode();
             model.clear();
             gc.clearRect(0, 0, uiManager.getStitchCanvas().getWidth(), uiManager.getStitchCanvas().getHeight());
+            uiManager.getGridCanvas().setVisible(gridToggleItem.isSelected());
+            uiManager.drawGrid(gridSpinner.getValue(), GRID_WIDTH, GRID_HEIGHT, CELL_SIZE);
         });
 
         uiManager.getLoadButton().setOnAction(e -> fileManager.loadEmbroiderySchemeFromFile(primaryStage));
-        uiManager.getMusicButton().setOnAction(e -> musicManager.toggleMusic());
+
         uiManager.getExitButton().setOnAction(e -> javafx.application.Platform.exit());
 
         uiManager.getSaveButton().setOnAction(e -> fileManager.saveEmbroideryScheme(primaryStage));

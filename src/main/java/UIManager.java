@@ -7,6 +7,7 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import lombok.Getter;
 
 @Getter
@@ -16,10 +17,12 @@ public class UIManager {
     private VBox sideMenu;
     private Canvas stitchCanvas;
     private Canvas overlayCanvas;
+    private Canvas gridCanvas;
+    private StackPane drawingArea;
 
     private Button startButton;
     private Button loadButton;
-    private Button musicButton;
+    private Button settingsButton;
     private Button exitButton;
 
     private ColorPicker colorPicker;
@@ -54,38 +57,36 @@ public class UIManager {
         Region initialSpacer = new Region();
         VBox.setVgrow(initialSpacer, Priority.ALWAYS);
 
-        sideMenu.getChildren().addAll(startButton, initialSpacer, loadButton, musicButton, exitButton);
+        sideMenu.getChildren().addAll(startButton, initialSpacer, loadButton, settingsButton, exitButton);
         root.setLeft(sideMenu);
 
         mainScene = new Scene(root, 1280, 720);
     }
 
     private StackPane buildDrawingArea(int width, int height, int cellSize) {
-        StackPane layers = new StackPane();
-        Image fabricImage = new Image("file:src/assets/canvas.png");
-        ImageView backgroundLayer = new ImageView(fabricImage);
-        backgroundLayer.setFitWidth(width * cellSize);
-        backgroundLayer.setFitHeight(height * cellSize);
+        drawingArea = new StackPane();
 
         stitchCanvas = new Canvas(width * cellSize, height * cellSize);
+        gridCanvas = new Canvas(width * cellSize, height * cellSize);
+        gridCanvas.setMouseTransparent(true);
+        gridCanvas.setVisible(false);
         overlayCanvas = new Canvas(width * cellSize, height * cellSize);
         overlayCanvas.setMouseTransparent(true);
 
-        layers.setStyle("-fx-border-color: #3C2214; -fx-border-width: 10px; -fx-border-style: solid;");
+        drawingArea.setStyle("-fx-border-color: #3C2214; -fx-border-width: 10px; -fx-border-style: solid; -fx-background-color: #FFFFFF;");
+        drawingArea.getChildren().addAll(gridCanvas, stitchCanvas, overlayCanvas);
 
-        layers.getChildren().addAll(backgroundLayer, stitchCanvas, overlayCanvas);
-
-        return layers;
+        return drawingArea;
     }
 
     private void initSystemButtons() {
         startButton = new Button("Створити\n" +
                 "орнамент");
         loadButton = new Button("Завантажити орнамент з файлу");
-        musicButton = new Button("Увімкнути/Вимкнути музику");
+        settingsButton = new Button("Налаштування");
         exitButton = new Button("Закрити програму");
 
-        Button[] systemButtons = {loadButton, musicButton, exitButton};
+        Button[] systemButtons = {startButton, loadButton, settingsButton, exitButton};
         for (Button btn : systemButtons) {
             btn.setMaxWidth(Double.MAX_VALUE);
             btn.setMinHeight(45);
@@ -94,8 +95,17 @@ public class UIManager {
 
         startButton.setMaxWidth(Double.MAX_VALUE);
         startButton.setMinHeight(200);
-        startButton.setStyle("-fx-font-size: 32px; -fx-font-weight: bold;");
-    }
+        startButton.setStyle(
+                "-fx-background-color: rgba(255, 255, 255, 0.85);" +
+                        "-fx-border-color: #3C2214;" +
+                        "-fx-border-width: 2px;" +
+                        "-fx-border-radius: 10px;" +
+                        "-fx-background-radius: 10px;" +
+                        "-fx-font-size: 28px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: #3C2214;" +
+                        "-fx-cursor: hand;"
+        );    }
 
     private void initEditorButtons() {
         colorPicker = new ColorPicker();
@@ -173,6 +183,33 @@ public class UIManager {
         Region editorSpacer = new Region();
         VBox.setVgrow(editorSpacer, Priority.ALWAYS);
 
-        sideMenu.getChildren().addAll(editorGrid, saveButton, editorSpacer, loadButton, musicButton, exitButton);
+        sideMenu.getChildren().addAll(editorGrid, saveButton, editorSpacer, loadButton, settingsButton, exitButton);
+    }
+
+    public void drawGrid(int step, int width, int height, int cellSize) {
+        GraphicsContext gc = gridCanvas.getGraphicsContext2D();
+        gc.clearRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
+        if (step <= 0) return;
+
+        int midX = width / 2;
+        int midY = height / 2;
+
+        gc.setLineWidth(1.0);
+
+        for (int i = 0; i < width; i++) {
+            if (Math.abs(i - midX) % step == 0) {
+                gc.setStroke(i == midX ? javafx.scene.paint.Color.BLACK : javafx.scene.paint.Color.LIGHTGRAY);
+                double lineX = i * cellSize + cellSize / 2.0;
+                gc.strokeLine(lineX, 0, lineX, height * cellSize);
+            }
+        }
+
+        for (int j = 0; j < height; j++) {
+            if (Math.abs(j - midY) % step == 0) {
+                gc.setStroke(j == midY ? javafx.scene.paint.Color.BLACK : javafx.scene.paint.Color.LIGHTGRAY);
+                double lineY = j * cellSize + cellSize / 2.0;
+                gc.strokeLine(0, lineY, width * cellSize, lineY);
+            }
+        }
     }
 }
