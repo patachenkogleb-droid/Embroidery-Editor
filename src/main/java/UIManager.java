@@ -53,10 +53,15 @@ public class UIManager {
         sideMenu.setPadding(new Insets(20));
         sideMenu.setAlignment(Pos.TOP_CENTER);
 
-        Region editorSpacer = new Region();
-        VBox.setVgrow(editorSpacer, Priority.ALWAYS);
+        ImageView logoView = new ImageView(new Image("file:src/assets/logo.png"));
+        logoView.setFitWidth(150);
+        logoView.setPreserveRatio(true);
 
-        sideMenu.getChildren().addAll(editorGrid, settingsButton, editorSpacer, saveButton, loadButton, exitButton);
+        VBox logoBox = new VBox(logoView);
+        logoBox.setAlignment(Pos.CENTER);
+        VBox.setVgrow(logoBox, Priority.ALWAYS);
+
+        sideMenu.getChildren().addAll(editorGrid, settingsButton, logoBox, saveButton, loadButton, exitButton);
         root.setLeft(sideMenu);
 
         mainScene = new Scene(root, 1280, 720);
